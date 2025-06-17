@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון עסקי דוכני מזון</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        .editable {
+            background-color: #e8f6f3;
+            border: 2px solid #27ae60;
+            padding: 8px;
+            text-align: center;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .result {
+            background-color: #fef9e7;
+            font-weight: bold;
+            color: #d68910;
+        }
+        .profit {
+            background-color: #d5f4e6;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .loss {
+            background-color: #fadbd8;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .costs-section {
+            background-color: #fef2f2;
+        }
+        .ingredients-section {
+            background-color: #f0f9ff;
+        }
+        .calculator-section {
+            background-color: #f9fafb;
+        }
+        .totals-section {
+            background-color: #ecfdf5;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        .note {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍟 מחשבון עסקי דוכני מזון 🍭</h1>
+
+        <!-- עלויות ציוד -->
+        <div class="section costs-section">
+            <h2>💰 עלויות ציוד ומוצרים משלימים</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>פריט</th>
+                        <th>מחיר (ש"ח)</th>
+                        <th>כמות</th>
+                        <th>סה"כ (ש"ח)</th>
+                        <th>סטטוס</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>✅ מכונת שערות סבתא</td>
+                        <td class="editable">1590</td>
+                        <td>1</td>
+                        <td class="result" id="cost_cotton_candy">1590</td>
+                        <td>קנוי</td>
+                    </tr>
+                    <tr>
+                        <td>✅ מכונת פופקורן</td>
+                        <td class="editable">1550</td>
+                        <td>1</td>
+                        <td class="result" id="cost_popcorn_machine">1550</td>
+                        <td>קנוי</td>
+                    </tr>
+                    <tr>
+                        <td>מכונת נקניקיות</td>
+                        <td class="editable"><input type="number" value="1490" id="price_sausage_machine"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_sausage_machine">1490</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>מכונת וופל בלגי</td>
+                        <td class="editable"><input type="number" value="1190" id="price_waffle_machine"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_waffle_machine">1190</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>מכונת ברד</td>
+                        <td class="editable"><input type="number" value="6390" id="price_slush_machine"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_slush_machine">6390</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>צ'יפסר</td>
+                        <td class="editable"><input type="number" value="699" id="price_fryer"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_fryer">699</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>מסלסלת תפו"א</td>
+                        <td class="editable"><input type="number" value="299" id="price_spiral"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_spiral">299</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>מזנון הגשה מתקפל</td>
+                        <td class="editable"><input type="number" value="2000" id="price_counter"></td>
+                        <td><input type="number" value="2" id="qty_counter"></td>
+                        <td class="result" id="cost_counter">4000</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>גזיבו הצללה</td>
+                        <td class="editable"><input type="number" value="600" id="price_gazebo"></td>
+                        <td><input type="number" value="2" id="qty_gazebo"></td>
+                        <td class="result" id="cost_gazebo">1200</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr>
+                        <td>גנרטור</td>
+                        <td class="editable"><input type="number" value="1700" id="price_generator"></td>
+                        <td>1</td>
+                        <td class="result" id="cost_generator">1700</td>
+                        <td>טרם נרכש</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td><strong>סה"כ השקעה</strong></td>
+                        <td colspan="2"></td>
+                        <td class="result" id="total_investment">20308</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- חומרי גלם -->
+        <div class="section ingredients-section">
+            <h2>🛒 מחירי חומרי גלם</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>חומר גלם</th>
+                        <th>מחיר (ש"ח)</th>
+                        <th>יחידה</th>
+                        <th>עלות ליחידת מוצר</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>מקלות סוכר</td>
+                        <td class="editable"><input type="number" value="200" id="price_sticks"></td>
+                        <td>1000 יח'</td>
+                        <td class="result" id="cost_per_stick">0.20</td>
+                    </tr>
+                    <tr>
+                        <td>שקיות פופקורן</td>
+                        <td class="editable"><input type="number" value="200" id="price_popcorn_bags"></td>
+                        <td>1000 יח'</td>
+                        <td class="result" id="cost_per_bag">0.20</td>
+                    </tr>
+                    <tr>
+                        <td>גרעיני תירס</td>
+                        <td class="editable"><input type="number" value="10" id="price_corn"></td>
+                        <td>ק"ג</td>
+                        <td class="result" id="cost_per_corn">1.00</td>
+                    </tr>
+                    <tr>
+                        <td>סוכר לבן</td>
+                        <td class="editable"><input type="number" value="5.5" id="price_sugar"></td>
+                        <td>ק"ג</td>
+                        <td class="result" id="cost_per_sugar">0.28</td>
+                    </tr>
+                    <tr>
+                        <td>נקניקיות</td>
+                        <td class="editable"><input type="number" value="43" id="price_sausages"></td>
+                        <td>36 יח'</td>
+                        <td class="result" id="cost_per_sausage">1.20</td>
+                    </tr>
+                    <tr>
+                        <td>לחמניות</td>
+                        <td class="editable"><input type="number" value="12" id="price_buns"></td>
+                        <td>6 יח'</td>
+                        <td class="result" id="cost_per_bun">2.00</td>
+                    </tr>
+                    <tr>
+                        <td>שמן לטיגון</td>
+                        <td class="editable"><input type="number" value="8" id="price_oil"></td>
+                        <td>ליטר</td>
+                        <td class="result" id="cost_per_oil">0.30</td>
+                    </tr>
+                    <tr>
+                        <td>תפוחי אדמה</td>
+                        <td class="editable"><input type="number" value="3" id="price_potatoes"></td>
+                        <td>ק"ג</td>
+                        <td class="result" id="cost_per_potato">1.50</td>
+                    </tr>
+                    <tr>
+                        <td>אבקת וופל</td>
+                        <td class="editable"><input type="number" value="25" id="price_waffle_mix"></td>
+                        <td>ק"ג</td>
+                        <td class="result" id="cost_per_waffle_mix">1.50</td>
+                    </tr>
+                    <tr>
+                        <td>סירופים וקישוטים</td>
+                        <td class="editable"><input type="number" value="2" id="price_toppings"></td>
+                        <td>למנה</td>
+                        <td class="result" id="cost_per_toppings">2.00</td>
+                    </tr>
+                    <tr>
+                        <td>תרכיז ברד</td>
+                        <td class="editable"><input type="number" value="30" id="price_slush_mix"></td>
+                        <td>ליטר</td>
+                        <td class="result" id="cost_per_slush">1.50</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- מחשבון רווחיות -->
+        <div class="section calculator-section">
+            <h2>📊 מחשבון רווחיות לפי מוצר</h2>
+            <div class="note">
+                <strong>הוראות שימוש:</strong> שנה את מחירי המכירה וכמויות המנות כדי לראות איך זה משפיע על הרווחיות
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>מוצר</th>
+                        <th>מחיר מכירה (ש"ח)</th>
+                        <th>עלות חומרי גלם למנה</th>
+                        <th>רווח למנה</th>
+                        <th>כמות מנות</th>
+                        <th>סה"כ הכנסות</th>
+                        <th>סה"כ עלויות</th>
+                        <th>רווח גולמי</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🍭 שערות סבתא</td>
+                        <td class="editable"><input type="number" value="5" id="price_cotton_candy_sell"></td>
+                        <td class="result" id="cost_cotton_candy_item">0.48</td>
+                        <td class="result" id="profit_cotton_candy_item">4.52</td>
+                        <td class="editable"><input type="number" value="50" id="qty_cotton_candy"></td>
+                        <td class="result" id="revenue_cotton_candy">250</td>
+                        <td class="result" id="cost_cotton_candy_total">24</td>
+                        <td class="profit" id="profit_cotton_candy">226</td>
+                    </tr>
+                    <tr>
+                        <td>🍿 פופקורן קטן</td>
+                        <td class="editable"><input type="number" value="5" id="price_popcorn_small_sell"></td>
+                        <td class="result" id="cost_popcorn_small_item">0.70</td>
+                        <td class="result" id="profit_popcorn_small_item">4.30</td>
+                        <td class="editable"><input type="number" value="50" id="qty_popcorn_small"></td>
+                        <td class="result" id="revenue_popcorn_small">250</td>
+                        <td class="result" id="cost_popcorn_small_total">35</td>
+                        <td class="profit" id="profit_popcorn_small">215</td>
+                    </tr>
+                    <tr>
+                        <td>🍿 פופקורן גדול</td>
+                        <td class="editable"><input type="number" value="8" id="price_popcorn_large_sell"></td>
+                        <td class="result" id="cost_popcorn_large_item">1.20</td>
+                        <td class="result" id="profit_popcorn_large_item">6.80</td>
+                        <td class="editable"><input type="number" value="30" id="qty_popcorn_large"></td>
+                        <td class="result" id="revenue_popcorn_large">240</td>
+                        <td class="result" id="cost_popcorn_large_total">36</td>
+                        <td class="profit" id="profit_popcorn_large">204</td>
+                    </tr>
+                    <tr>
+                        <td>🌭 נקניקיה בלחמנייה</td>
+                        <td class="editable"><input type="number" value="8" id="price_sausage_sell"></td>
+                        <td class="result" id="cost_sausage_item">3.20</td>
+                        <td class="result" id="profit_sausage_item">4.80</td>
+                        <td class="editable"><input type="number" value="100" id="qty_sausage"></td>
+                        <td class="result" id="revenue_sausage">800</td>
+                        <td class="result" id="cost_sausage_total">320</td>
+                        <td class="profit" id="profit_sausage">480</td>
+                    </tr>
+                    <tr>
+                        <td>🧇 וופל בלגי</td>
+                        <td class="editable"><input type="number" value="10" id="price_waffle_sell"></td>
+                        <td class="result" id="cost_waffle_item">3.50</td>
+                        <td class="result" id="profit_waffle_item">6.50</td>
+                        <td class="editable"><input type="number" value="75" id="qty_waffle"></td>
+                        <td class="result" id="revenue_waffle">750</td>
+                        <td class="result" id="cost_waffle_total">262.5</td>
+                        <td class="profit" id="profit_waffle">487.5</td>
+                    </tr>
+                    <tr>
+                        <td>🍟 צ'יפס קטן</td>
+                        <td class="editable"><input type="number" value="12" id="price_chips_small_sell"></td>
+                        <td class="result" id="cost_chips_small_item">1.80</td>
+                        <td class="result" id="profit_chips_small_item">10.20</td>
+                        <td class="editable"><input type="number" value="100" id="qty_chips_small"></td>
+                        <td class="result" id="revenue_chips_small">1200</td>
+                        <td class="result" id="cost_chips_small_total">180</td>
+                        <td class="profit" id="profit_chips_small">1020</td>
+                    </tr>
+                    <tr>
+                        <td>🍟 צ'יפס גדול</td>
+                        <td class="editable"><input type="number" value="20" id="price_chips_large_sell"></td>
+                        <td class="result" id="cost_chips_large_item">2.80</td>
+                        <td class="result" id="profit_chips_large_item">17.20</td>
+                        <td class="editable"><input type="number" value="50" id="qty_chips_large"></td>
+                        <td class="result" id="revenue_chips_large">1000</td>
+                        <td class="result" id="cost_chips_large_total">140</td>
+                        <td class="profit" id="profit_chips_large">860</td>
+                    </tr>
+                    <tr>
+                        <td>🥤 ברד/אייס קפה</td>
+                        <td class="editable"><input type="number" value="10" id="price_slush_sell"></td>
+                        <td class="result" id="cost_slush_item">2.00</td>
+                        <td class="result" id="profit_slush_item">8.00</td>
+                        <td class="editable"><input type="number" value="80" id="qty_slush"></td>
+                        <td class="result" id="revenue_slush">800</td>
+                        <td class="result" id="cost_slush_total">160</td>
+                        <td class="profit" id="profit_slush">640</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- סיכום כללי -->
+        <div class="section totals-section">
+            <h2>💼 סיכום כלכלי לאירוע</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>פרמטר</th>
+                        <th>סכום (ש"ח)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>עלות עובד</td>
+                        <td class="editable"><input type="number" value="200" id="worker_cost"></td>
+                    </tr>
+                    <tr>
+                        <td>עלות דלק</td>
+                        <td class="editable"><input type="number" value="150" id="fuel_cost"></td>
+                    </tr>
+                    <tr>
+                        <td>סה"כ הכנסות</td>
+                        <td class="result" id="total_revenue">5040</td>
+                    </tr>
+                    <tr>
+                        <td>סה"כ עלויות חומרי גלם</td>
+                        <td class="result" id="total_ingredients_cost">1157.5</td>
+                    </tr>
+                    <tr>
+                        <td>רווח גולמי</td>
+                        <td class="profit" id="gross_profit">3882.5</td>
+                    </tr>
+                    <tr>
+                        <td>עלויות תפעול (עובד + דלק)</td>
+                        <td class="result" id="operational_costs">350</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td><strong>🎯 רווח נקי לאירוע</strong></td>
+                        <td class="profit" id="net_profit">3532.5</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            <strong>💡 טיפ:</strong> שמור את הקובץ הזה כ-HTML ופתח אותו בדפדפן בכל פעם שתרצה לחשב. כל השינויים יעודכנו אוטומטית!
+        </div>
+    </div>
+
+    <script>
+        // פונקציות חישוב
+        function updateIngredientCosts() {
+            // עדכון עלויות חומרי גלם
+            document.getElementById('cost_per_stick').textContent = (document.getElementById('price_sticks').value / 1000).toFixed(2);
+            document.getElementById('cost_per_bag').textContent = (document.getElementById('price_popcorn_bags').value / 1000).toFixed(2);
+            document.getElementById('cost_per_corn').textContent = (document.getElementById('price_corn').value / 1).toFixed(2);
+            document.getElementById('cost_per_sugar').textContent = (document.getElementById('price_sugar').value * 0.05).toFixed(2);
+            document.getElementById('cost_per_sausage').textContent = (document.getElementById('price_sausages').value / 36).toFixed(2);
+            document.getElementById('cost_per_bun').textContent = (document.getElementById('price_buns').value / 6).toFixed(2);
+            document.getElementById('cost_per_oil').textContent = (document.getElementById('price_oil').value * 0.0375).toFixed(2);
+            document.getElementById('cost_per_potato').textContent = (document.getElementById('price_potatoes').value * 0.5).toFixed(2);
+            document.getElementById('cost_per_waffle_mix').textContent = (document.getElementById('price_waffle_mix').value * 0.06).toFixed(2);
+            document.getElementById('cost_per_toppings').textContent = document.getElementById('price_toppings').value;
+            document.getElementById('cost_per_slush').textContent = (document.getElementById('price_slush_mix').value * 0.05).toFixed(2);
+        }
+
+        function updateEquipmentCosts() {
+            // עדכון עלויות ציוד
+            document.getElementById('cost_sausage_machine').textContent = document.getElementById('price_sausage_machine').value;
+            document.getElementById('cost_waffle_machine').textContent = document.getElementById('price_waffle_machine').value;
+            document.getElementById('cost_slush_machine').textContent = document.getElementById('price_slush_machine').value;
+            document.getElementById('cost_fryer').textContent = document.getElementById('price_fryer').value;
+            document.getElementById('cost_spiral').textContent = document.getElementById('price_spiral').value;
+            document.getElementById('cost_counter').textContent = (document.getElementById('price_counter').value * document.getElementById('qty_counter').value).toString();
+            document.getElementById('cost_gazebo').textContent = (document.getElementById('price_gazebo').value * document.getElementById('qty_gazebo').value).toString();
+            document.getElementById('cost_generator').textContent = document.getElementById('price_generator').value;
+
+            // סה"כ השקעה
+            let total = 1590 + 1550 + 
+                       parseInt(document.getElementById('price_sausage_machine').value) +
+                       parseInt(document.getElementById('price_waffle_machine').value) +
+                       parseInt(document.getElementById('price_slush_machine').value) +
+                       parseInt(document.getElementById('price_fryer').value) +
+                       parseInt(document.getElementById('price_spiral').value) +
+                       (parseInt(document.getElementById('price_counter').value) * parseInt(document.getElementById('qty_counter').value)) +
+                       (parseInt(document.getElementById('price_gazebo').value) * parseInt(document.getElementById('qty_gazebo').value)) +
+                       parseInt(document.getElementById('price_generator').value);
+            
+            document.getElementById('total_investment').textContent = total.toString();
+        }
+
+        function updateProductCalculations() {
+            // עלויות למנה
+            let cottonCandyCost = parseFloat(document.getElementById('cost_per_sugar').textContent) + parseFloat(document.getElementById('cost_per_stick').textContent);
+            let popcornSmallCost = (parseFloat(document.getElementById('cost_per_corn').textContent) * 0.05) + parseFloat(document.getElementById('cost_per_bag').textContent);
+            let popcornLargeCost = (parseFloat(document.getElementById('cost_per_corn').textContent) * 0.1) + parseFloat(document.getElementById('cost_per_bag').textContent);
+            let sausageCost = parseFloat(document.getElementById('cost_per_sausage').textContent) + parseFloat(document.getElementById('cost_per_bun').textContent);
+            let waffleCost = parseFloat(document.getElementById('cost_per_waffle_mix').textContent) + parseFloat(document.getElementById('cost_per_toppings').textContent);
+            let chipsSmallCost = parseFloat(document.getElementById('cost_per_potato').textContent) + parseFloat(document.getElementById('cost_per_oil').textContent);
+            let chipsLargeCost = (parseFloat(document.getElementById('cost_per_potato').textContent) * 1.67) + parseFloat(document.getElementById('cost_per_oil').textContent);
+            let slushCost = parseFloat(document.getElementById('cost_per_slush').textContent) + 0.5; // כוס וקש
+
+            // עדכון עלויות למנה
+            document.getElementById('cost_cotton_candy_item').textContent = cottonCandyCost.toFixed(2);
+            document.getElementById('cost_popcorn_small_item').textContent = popcornSmallCost.toFixed(2);
+            document.getElementById('cost_popcorn_large_item').textContent = popcornLargeCost.toFixed(2);
+            document.getElementById('cost_sausage_item').textContent = sausageCost.toFixed(2);
+            document.getElementById('cost_waffle_item').textContent = waffleCost.toFixed(2);
+            document.getElementById('cost_chips_small_item').textContent = chipsSmallCost.toFixed(2);
+            document.getElementById('cost_chips_large_item').textContent = chipsLargeCost.toFixed(2);
+            document.getElementById('cost_slush_item').textContent = slushCost.toFixed(2);
+
+            // רווח למנה
+            document.getElementById('profit_cotton_candy_item').textContent = (document.getElementById('price_cotton_candy_sell').value - cottonCandyCost).toFixed(2);
+            document.getElementById('profit_popcorn_small_item').textContent = (document.getElementById('price_popcorn_small_sell').value - popcornSmallCost).toFixed(2);
+            document.getElementById('profit_popcorn_large_item').textContent = (document.getElementById('price_popcorn_large_sell').value - popcornLargeCost).toFixed(2);
+            document.getElementById('profit_sausage_item').textContent = (document.getElementById('price_sausage_sell').value - sausageCost).toFixed(2);
+            document.getElementById('profit_waffle_item').textContent = (document.getElementById('price_waffle_sell').value - waffleCost).toFixed(2);
+            document.getElementById('profit_chips_small_item').textContent = (document.getElementById('price_chips_small_sell').value - chipsSmallCost).toFixed(2);
+            document.getElementById('profit_chips_large_item').textContent = (document.getElementById('price_chips_large_sell').value - chipsLargeCost).toFixed(2);
+            document.getElementById('profit_slush_item').textContent = (document.getElementById('price_slush_sell').value - slushCost).toFixed(2);
+
+            // חישובי כמויות
+            updateQuantityCalculations();
+        }
+
+        function updateQuantityCalculations() {
+            // שערות סבתא
+            let cottonCandyQty = parseInt(document.getElementById('qty_cotton_candy').value) || 0;
+            let cottonCandyPrice = parseFloat(document.getElementById('price_cotton_candy_sell').value) || 0;
+            let cottonCandyCost = parseFloat(document.getElementById('cost_cotton_candy_item').textContent) || 0;
+            
+            document.getElementById('revenue_cotton_candy').textContent = (cottonCandyQty * cottonCandyPrice).toString();
+            document.getElementById('cost_cotton_candy_total').textContent = (cottonCandyQty * cottonCandyCost).toFixed(1);
+            document.getElementById('profit_cotton_candy').textContent = (cottonCandyQty * (cottonCandyPrice - cottonCandyCost)).toFixed(1);
+
+            // פופקורן קטן
+            let popcornSmallQty = parseInt(document.getElementById('qty_popcorn_small').value) || 0;
+            let popcornSmallPrice = parseFloat(document.getElementById('price_popcorn_small_sell').value) || 0;
+            let popcornSmallCost = parseFloat(document.getElementById('cost_popcorn_small_item').textContent) || 0;
+            
+            document.getElementById('revenue_popcorn_small').textContent = (popcornSmallQty * popcornSmallPrice).toString();
+            document.getElementById('cost_popcorn_small_total').textContent = (popcornSmallQty * popcornSmallCost).toFixed(1);
+            document.getElementById('profit_popcorn_small').textContent = (popcornSmallQty * (popcornSmallPrice - popcornSmallCost)).toFixed(1);
+
+            // פופקורן גדול
+            let popcornLargeQty = parseInt(document.getElementById('qty_popcorn_large').value) || 0;
+            let popcornLargePrice = parseFloat(document.getElementById('price_popcorn_large_sell').value) || 0;
+            let popcornLargeCost = parseFloat(document.getElementById('cost_popcorn_large_item').textContent) || 0;
+            
+            document.getElementById('revenue_popcorn_large').textContent = (popcornLargeQty * popcornLargePrice).toString();
+            document.getElementById('cost_popcorn_large_total').textContent = (popcornLargeQty * popcornLargeCost).toFixed(1);
+            document.getElementById('profit_popcorn_large').textContent = (popcornLargeQty * (popcornLargePrice - popcornLargeCost)).toFixed(1);
+
+            // נקניקיות
+            let sausageQty = parseInt(document.getElementById('qty_sausage').value) || 0;
+            let sausagePrice = parseFloat(document.getElementById('price_sausage_sell').value) || 0;
+            let sausageCost = parseFloat(document.getElementById('cost_sausage_item').textContent) || 0;
+            
+            document.getElementById('revenue_sausage').textContent = (sausageQty * sausagePrice).toString();
+            document.getElementById('cost_sausage_total').textContent = (sausageQty * sausageCost).toFixed(1);
+            document.getElementById('profit_sausage').textContent = (sausageQty * (sausagePrice - sausageCost)).toFixed(1);
+
+            // וופל
+            let waffleQty = parseInt(document.getElementById('qty_waffle').value) || 0;
+            let wafflePrice = parseFloat(document.getElementById('price_waffle_sell').value) || 0;
+            let waffleCost = parseFloat(document.getElementById('cost_waffle_item').textContent) || 0;
+            
+            document.getElementById('revenue_waffle').textContent = (waffleQty * wafflePrice).toString();
+            document.getElementById('cost_waffle_total').textContent = (waffleQty * waffleCost).toFixed(1);
+            document.getElementById('profit_waffle').textContent = (waffleQty * (wafflePrice - waffleCost)).toFixed(1);
+
+            // צ'יפס קטן
+            let chipsSmallQty = parseInt(document.getElementById('qty_chips_small').value) || 0;
+            let chipsSmallPrice = parseFloat(document.getElementById('price_chips_small_sell').value) || 0;
+            let chipsSmallCost = parseFloat(document.getElementById('cost_chips_small_item').textContent) || 0;
+            
+            document.getElementById('revenue_chips_small').textContent = (chipsSmallQty * chipsSmallPrice).toString();
+            document.getElementById('cost_chips_small_total').textContent = (chipsSmallQty * chipsSmallCost).toFixed(1);
+            document.getElementById('profit_chips_small').textContent = (chipsSmallQty * (chipsSmallPrice - chipsSmallCost)).toFixed(1);
+
+            // צ'יפס גדול
+            let chipsLargeQty = parseInt(document.getElementById('qty_chips_large').value) || 0;
+            let chipsLargePrice = parseFloat(document.getElementById('price_chips_large_sell').value) || 0;
+            let chipsLargeCost = parseFloat(document.getElementById('cost_chips_large_item').textContent) || 0;
+            
+            document.getElementById('revenue_chips_large').textContent = (chipsLargeQty * chipsLargePrice).toString();
+            document.getElementById('cost_chips_large_total').textContent = (chipsLargeQty * chipsLargeCost).toFixed(1);
+            document.getElementById('profit_chips_large').textContent = (chipsLargeQty * (chipsLargePrice - chipsLargeCost)).toFixed(1);
+
+            // ברד
+            let slushQty = parseInt(document.getElementById('qty_slush').value) || 0;
+            let slushPrice = parseFloat(document.getElementById('price_slush_sell').value) || 0;
+            let slushCost = parseFloat(document.getElementById('cost_slush_item').textContent) || 0;
+            
+            document.getElementById('revenue_slush').textContent = (slushQty * slushPrice).toString();
+            document.getElementById('cost_slush_total').textContent = (slushQty * slushCost).toFixed(1);
+            document.getElementById('profit_slush').textContent = (slushQty * (slushPrice - slushCost)).toFixed(1);
+
+            // סיכום כללי
+            updateTotalSummary();
+        }
+
+        function updateTotalSummary() {
+            let totalRevenue = 
+                parseInt(document.getElementById('revenue_cotton_candy').textContent) +
+                parseInt(document.getElementById('revenue_popcorn_small').textContent) +
+                parseInt(document.getElementById('revenue_popcorn_large').textContent) +
+                parseInt(document.getElementById('revenue_sausage').textContent) +
+                parseInt(document.getElementById('revenue_waffle').textContent) +
+                parseInt(document.getElementById('revenue_chips_small').textContent) +
+                parseInt(document.getElementById('revenue_chips_large').textContent) +
+                parseInt(document.getElementById('revenue_slush').textContent);
+
+            let totalIngredientsCost = 
+                parseFloat(document.getElementById('cost_cotton_candy_total').textContent) +
+                parseFloat(document.getElementById('cost_popcorn_small_total').textContent) +
+                parseFloat(document.getElementById('cost_popcorn_large_total').textContent) +
+                parseFloat(document.getElementById('cost_sausage_total').textContent) +
+                parseFloat(document.getElementById('cost_waffle_total').textContent) +
+                parseFloat(document.getElementById('cost_chips_small_total').textContent) +
+                parseFloat(document.getElementById('cost_chips_large_total').textContent) +
+                parseFloat(document.getElementById('cost_slush_total').textContent);
+
+            let grossProfit = totalRevenue - totalIngredientsCost;
+            
+            let workerCost = parseInt(document.getElementById('worker_cost').value) || 0;
+            let fuelCost = parseInt(document.getElementById('fuel_cost').value) || 0;
+            let operationalCosts = workerCost + fuelCost;
+            
+            let netProfit = grossProfit - operationalCosts;
+
+            document.getElementById('total_revenue').textContent = totalRevenue.toString();
+            document.getElementById('total_ingredients_cost').textContent = totalIngredientsCost.toFixed(1);
+            document.getElementById('gross_profit').textContent = grossProfit.toFixed(1);
+            document.getElementById('operational_costs').textContent = operationalCosts.toString();
+            document.getElementById('net_profit').textContent = netProfit.toFixed(1);
+
+            // שינוי צבע בהתאם לרווח/הפסד
+            let netProfitElement = document.getElementById('net_profit');
+            if (netProfit >= 0) {
+                netProfitElement.className = 'profit';
+            } else {
+                netProfitElement.className = 'loss';
+            }
+        }
+
+        function addEventListeners() {
+            // הוספת מאזינים לכל השדות הניתנים לעריכה
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('input', function() {
+                    updateIngredientCosts();
+                    updateEquipmentCosts();
+                    updateProductCalculations();
+                });
+            });
+        }
+
+        // הפעלה ראשונית
+        document.addEventListener('DOMContentLoaded', function() {
+            updateIngredientCosts();
+            updateEquipmentCosts();
+            updateProductCalculations();
+            addEventListeners();
+        });
+    </script>
+</body>
+</html>
