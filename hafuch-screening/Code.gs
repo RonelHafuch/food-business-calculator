@@ -10,23 +10,16 @@ function ss_() { return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID)
 
 var COLUMNS = [
   ['ts', 'תאריך'],
-  ['score', 'ציון התאמה (מתוך 13)'],
+  ['score', 'ציון התאמה (מתוך 8)'],
   ['flags', 'שימו לב'],
   ['name', 'שם'],
   ['phone', 'טלפון'],
   ['town', 'יישוב'],
   ['area', 'אזור'],
   ['license', 'רישיון'],
-  ['early', 'נסיעות והתחלות מוקדמות'],
-  ['freelance', 'פרילנס'],
   ['expYears', 'ניסיון בהדרכה'],
   ['odt', 'ניסיון ODT'],
   ['odtText', 'ODT: איפה ועם מי'],
-  ['hafuch', 'קשר להפוך'],
-  ['bored', 'שטח: הקבוצה משועממת'],
-  ['whatsapp', 'הודעת וואטסאפ ללקוח'],
-  ['why', 'למה התפקיד'],
-  ['start', 'מתי יכול/ה להתחיל'],
   ['status', 'סטטוס'],
   ['notes', 'הערות שלי']
 ];
@@ -73,16 +66,10 @@ function submitApplication(d) {
 function score_(d) {
   var s = 0, flags = [];
   if (d.license === 'כן') s += 2; else flags.push('אין רישיון');
-  if (d.early === 'אין בעיה, זה חלק מהכיף') s += 2;
-  else if (d.early === 'מתאים לי ברוב הפעמים') s += 1;
-  else flags.push('קשה עם נסיעות/בקרים');
   s += ({ 'יותר משלוש שנים': 3, 'שנה עד שלוש': 2, 'עד שנה': 1 })[d.expYears] || 0;
   if (d.expYears === 'עוד לא הדרכתי') flags.push('בלי ניסיון הדרכה');
-  s += ({ 'הדרכתי בהפוך': 2, 'השתתפתי בפעילות של הפוך': 1 })[d.hafuch] || 0;
   if (d.odt === 'כן') s += 2;
   if (d.area === 'הר חברון' || d.area === 'גוש עציון') s += 1;
-  if (d.start === 'מיד') s += 1;
-  if (d.freelance === 'זה לא מתאים לי') flags.push('לא מתאים לו/ה פרילנס');
   return { score: s, flags: flags };
 }
 
@@ -98,7 +85,7 @@ function getSheet_() {
     sh.setFrozenRows(1);
     sh.setColumnWidths(1, COLUMNS.length, 150);
     var col = function (k) { return COLUMNS.map(function (c) { return c[0]; }).indexOf(k) + 1; };
-    ['odtText', 'bored', 'whatsapp', 'why'].forEach(function (k) { sh.setColumnWidth(col(k), 300); });
+    ['odtText'].forEach(function (k) { sh.setColumnWidth(col(k), 300); });
     var statusRule = SpreadsheetApp.newDataValidation()
       .requireValueInList(['חדש', 'לראיון', 'במעקב', 'לא מתאים', 'התקבל/ה'], true).build();
     sh.getRange(2, col('status'), 1000, 1).setDataValidation(statusRule);
@@ -109,7 +96,7 @@ function getSheet_() {
 
 function colorScore_(range, s) {
   range.setFontWeight('bold').setHorizontalAlignment('center')
-    .setBackground(s >= 9 ? '#D3F2EE' : s >= 5 ? '#FFF3C8' : '#FBDAD3');
+    .setBackground(s >= 6 ? '#D3F2EE' : s >= 3 ? '#FFF3C8' : '#FBDAD3');
 }
 
 function clean_(v) {
@@ -130,13 +117,13 @@ function notify_(d, scored) {
     }).join('');
   var html = '<div dir="rtl" style="font-family:Arial,sans-serif">' +
     '<h2 style="color:#26398C;margin:0 0 6px">מועמד/ת חדש/ה: ' + esc(d.name) + '</h2>' +
-    '<p style="margin:0 0 12px;font-size:16px">ציון התאמה: <b>' + scored.score + '/13</b>' +
+    '<p style="margin:0 0 12px;font-size:16px">ציון התאמה: <b>' + scored.score + '/8</b>' +
     (scored.flags.length ? ' · <span style="color:#C8372A">' + esc(scored.flags.join(' · ')) + '</span>' : '') + '</p>' +
     '<table style="border-collapse:collapse;font-size:14px">' + rows + '</table>' +
     '<p style="margin-top:14px"><a href="' + ss_().getUrl() + '">לגיליון המועמדים</a></p></div>';
   MailApp.sendEmail({
     to: to,
-    subject: 'הפוך | פנייה לרכז/ת שטח: ' + (d.name || '') + ' (' + scored.score + '/13)',
+    subject: 'הפוך | פנייה לרכז/ת שטח: ' + (d.name || '') + ' (' + scored.score + '/8)',
     htmlBody: html,
     name: 'הפוך! שאלון מועמדים'
   });
