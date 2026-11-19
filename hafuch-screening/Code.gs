@@ -5,6 +5,8 @@
 
 var SHEET_NAME = 'מועמדים';
 var SEND_EMAIL = true; // אם לא רוצים מייל על כל פנייה, משנים ל-false
+var SPREADSHEET_ID = '1-1oc1cORSjE5wSMAsEM2NpkxcmOBzEcgFQxuyGxrg8I'; // הגיליון שאליו נכנסות התשובות
+function ss_() { return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
 
 var COLUMNS = [
   ['ts', 'תאריך'],
@@ -83,7 +85,7 @@ function score_(d) {
 }
 
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME, 0);
@@ -128,7 +130,7 @@ function notify_(d, scored) {
     '<p style="margin:0 0 12px;font-size:16px">ציון התאמה: <b>' + scored.score + '/12</b>' +
     (scored.flags.length ? ' · <span style="color:#C8372A">' + esc(scored.flags.join(' · ')) + '</span>' : '') + '</p>' +
     '<table style="border-collapse:collapse;font-size:14px">' + rows + '</table>' +
-    '<p style="margin-top:14px"><a href="' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '">לגיליון המועמדים</a></p></div>';
+    '<p style="margin-top:14px"><a href="' + ss_().getUrl() + '">לגיליון המועמדים</a></p></div>';
   MailApp.sendEmail({
     to: to,
     subject: 'הפוך | פנייה לרכז/ת שטח: ' + (d.name || '') + ' (' + scored.score + '/12)',
