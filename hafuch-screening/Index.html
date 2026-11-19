@@ -93,6 +93,13 @@ input[type=tel]{direction:ltr;text-align:right}
 .done-card{text-align:center}
 .done-card .hero-snail{width:130px;margin:0 auto 8px;display:block}
 .preview-note{margin-top:16px;font-size:14px;color:var(--muted);background:var(--chip);border-radius:12px;padding:8px 12px;display:inline-block}
+.note{background:#FFF7E0;border-radius:14px;padding:10px 14px;margin:0 auto 22px;max-width:44ch;font-size:15px;color:#5A4300}
+.details{text-align:right;margin-top:22px;border-top:2px dashed var(--line);padding-top:18px}
+.details h3{font-family:var(--f-display);color:var(--navy-deep);font-size:21px;margin:0 0 10px}
+.details ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.details li{position:relative;padding-right:22px;line-height:1.5}
+.details li::before{content:"";position:absolute;right:2px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.details b{color:var(--navy)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .foot{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
 </style>
@@ -125,27 +132,40 @@ var STEPS=[
           {k:'phone',label:'טלפון נייד',type:'tel',req:true,ac:'tel',ph:'05X-XXXXXXX'}]},
  {id:'where',eyebrow:'איפה אתם',title:'איפה אתם גרים?',sub:'אנחנו פועלים בכל הארץ, אבל הבסיס שלנו בדרום הר חברון וגוש עציון.',
   fields:[{k:'town',label:'יישוב',type:'text',req:true,ac:'address-level2'}],
-  choices:{k:'area',label:'באיזה אזור זה?',opts:['הר חברון','גוש עציון','ירושלים והסביבה','אזור אחר']}},
- {id:'road',eyebrow:'על הדרך',title:'התפקיד הזה הרבה בשטח',sub:'נסיעות בכל הארץ, ולפעמים יוצאים כבר בשש בבוקר. חשוב לנו לדעת מראש.',
+  choices:{k:'area',label:'באיזה אזור זה?',opts:['הר חברון','גוש עציון','ירושלים והסביבה','מרכז','דרום','אזור אחר']}},
+ {id:'road',eyebrow:'מתכונת העבודה',title:'כמה דברים שחשוב לדעת מראש',sub:'התפקיד הרבה בשטח: נסיעות בכל הארץ, ולפעמים יוצאים כבר בשש בבוקר.',
   groups:[{k:'license',label:'יש לכם רישיון נהיגה (B)?',opts:['כן','לא'],tight:true},
-          {k:'early',label:'נסיעות ארוכות והתחלות מוקדמות',opts:['אין בעיה, זה חלק מהכיף','מתאים לי ברוב הפעמים','זה ממש קשה לי']}]},
+          {k:'early',label:'נסיעות ארוכות והתחלות מוקדמות',opts:['אין בעיה, זה חלק מהכיף','מתאים לי ברוב הפעמים','זה ממש קשה לי']},
+          {k:'freelance',label:'העבודה במתכונת פרילנס, מול חשבונית. זה מתאים לכם?',opts:['כן, יש לי עוסק פתוח','כן, אפתח עוסק','אשמח לשמוע על זה עוד','זה לא מתאים לי']}]},
  {id:'exp',eyebrow:'ניסיון',title:'כמה ניסיון יש לכם בהדרכה והובלת קבוצות?',sub:'ODT, תנועות נוער, צבא, מחנות, אירועים… הכול נחשב.',
   choices:{k:'expYears',opts:['עוד לא הדרכתי','עד שנה','שנה עד שלוש','יותר משלוש שנים']},
-  fields:[{k:'expText',label:'איפה הדרכתם ומה הובלתם?',hint:'משפט-שניים מספיקים',type:'textarea',req:false,short:true}]},
+  groups:[{k:'odt',label:'ויש לכם ניסיון בהדרכת ODT?',opts:['כן','לא'],tight:true,rerender:true}],
+  fields:[{k:'odtText',label:'איפה צברתם את הניסיון ב־ODT ועם אילו קבוצות או לקוחות עבדתם?',hint:'כמה מילים מספיקות',type:'textarea',req:true,min:10,short:true,showIf:function(){return data.odt==='כן'}}]},
  {id:'hafuch',eyebrow:'אנחנו',title:'מה הקשר שלכם להפוך עד היום?',
   choices:{k:'hafuch',opts:['הדרכתי בהפוך','השתתפתי בפעילות של הפוך','שמעתי עליכם','פעם ראשונה שאני פוגש/ת אתכם']}},
- {id:'scenario',eyebrow:'רגע של שטח',title:'מה אתם עושים?',
-  scenario:'שבע בבוקר. יום פעילות ל־150 משתתפים מתחיל בעוד שעתיים. שני מדריכים מודיעים לכם שהם לא מגיעים.',
-  fields:[{k:'scenario',label:'מה הדבר הראשון שאתם עושים, ולמה?',hint:'אין תשובה נכונה. כתבו כמו שהייתם עושים באמת.',type:'textarea',req:true,min:25}]},
- {id:'endday',eyebrow:'סוף יום',title:'הפעילות נגמרה, הלקוח מרוצה. מה הדבר הראשון שאתם עושים?',
-  choices:{k:'endday',opts:['בודק/ת שכל הציוד חזר ומסודר','עושה סיכום קצר עם המדריכים','שולח/ת ללקוח הודעת תודה','נח/ה. מחר נסגור את הכול']}},
+ {id:'bored',eyebrow:'רגע של שטח',title:'מה אתם עושים?',
+  scenario:'אמצע פעילות. אתם רואים שהקבוצה משועממת, והמשחק פשוט לא עובד.',
+  fields:[{k:'bored',label:'מה אתם עושים באותו רגע?',hint:'אין תשובה נכונה. כתבו כמו שהייתם עושים באמת.',type:'textarea',req:true,min:25}]},
+ {id:'whatsapp',eyebrow:'רגע של משרד',title:'כתבו הודעת וואטסאפ ללקוח',
+  scenario:'מחר בבוקר יש פעילות. כתבו ללקוח תזכורת שהפעילות מתחילה ב־9:00, ובקשו ממנו מספר משתתפים סופי.',
+  fields:[{k:'whatsapp',label:'ההודעה שלכם',hint:'כתבו כאילו אתם שולחים אותה עכשיו',type:'textarea',req:true,min:25}]},
  {id:'why',eyebrow:'אחרונה!',title:'למה דווקא התפקיד הזה?',
   fields:[{k:'why',label:'מה מדליק אתכם בו?',hint:'משפט-שניים, מהלב',type:'textarea',req:true,min:10,short:true}],
-  choices:{k:'start',label:'מתי תוכלו להתחיל?',opts:['מיד','תוך חודש','יותר מחודש']}}
+  choices:{k:'start',label:'מתי תוכלו להתחיל?',opts:['מיד','תוך שבועיים','יותר מזה']}}
 ];
 var Q_COUNT=STEPS.length-1;
+var ROLE=[
+ ['ניהול האירוע מקצה לקצה:','מהרגע שהאירוע נסגר ועד שהלקוח מרוצה. תיאום מול הלקוח, שיבוץ מדריכים, ציוד ושינוע, הובלת היום בשטח וסגירה.'],
+ ['גם מדריכים בעצמכם:','מובילים פעילויות בשטח, יחד עם צוות המדריכים.'],
+ ['הובלת צוות:','גיוס, שיבוץ והכשרה של מדריכים.'],
+ ['מבנה התפקיד:','התחייבות לממוצע ימי שטח בחודש, ועוד יום משרד בשבוע במשרדים שלנו בכפר עציון.'],
+ ['תגמול:','תשלום בסיס חודשי על המבנה הזה, ותשלום נוסף על כל יום פעילות מעבר לו.'],
+ ['מתכונת העסקה:','פרילנס, מול חשבונית.'],
+ ['רכב לצורכי עבודה,','וגמישות מחוץ לימי הפעילות.'],
+ ['תחילת עבודה:','מיידית.']
+];
 
-var data={},cur=0,sending=false;
+var data={},cur=0,sending=false,keep=false;
 try{var saved=JSON.parse(localStorage.getItem('hafuch-screening')||'null');if(saved&&saved.data){data=saved.data;}}catch(e){}
 function persist(){try{localStorage.setItem('hafuch-screening',JSON.stringify({data:data}))}catch(e){}}
 
@@ -174,13 +194,14 @@ function chipGroup(k,opts,tight,autoAdvance){
 function render(){
  setProgress();
  var s=STEPS[cur];stage.innerHTML='';
- var card=el('section',{class:'card enter'});
+ var card=el('section',{class:keep?'card':'card enter'});
  if(s.id==='welcome'){
   card.className+=' welcome';
   card.appendChild(el('img',{class:'hero-snail',src:SNAIL_SRC,alt:''}));
   card.appendChild(el('h1',{html:'נעים להכיר, <span class="underline">כאן הפוך!</span>'}));
   card.appendChild(el('p',{class:'sub',text:'שמחים שפניתם לתפקיד רכז/ת שטח והדרכה. לפני שנקבע שיחה, כמה שאלות קצרות כדי לראות שאנחנו מדברים באותה שפה.'}));
-  card.appendChild(el('ul',{class:'facts'},[el('li',{html:'<b>8</b> שאלות'}),el('li',{html:'בערך <b>3</b> דקות'}),el('li',{text:'רוב הזמן רק לבחור'})]));
+  card.appendChild(el('ul',{class:'facts'},[el('li',{html:'<b>8</b> שאלות'}),el('li',{html:'בערך <b>4</b> דקות'}),el('li',{text:'רוב הזמן רק לבחור'})]));
+  card.appendChild(el('p',{class:'note',html:'<b>חשוב לדעת:</b> התפקיד במתכונת פרילנס, מול חשבונית.<br>כל הפרטים על התפקיד מחכים לכם בסוף השאלון.'}));
   var go=el('button',{type:'button',class:'btn',text:'יאללה, מתחילים'});go.addEventListener('click',next);
   card.appendChild(go);
   stage.appendChild(card);return;
@@ -195,7 +216,14 @@ function render(){
   if(s.choices.label)card.appendChild(el('span',{class:'qlabel',text:s.choices.label}));
   card.appendChild(chipGroup(s.choices.k,s.choices.opts,false,onlyChoices));
  }
+ (s.groups||[]).forEach(function(g){
+  card.appendChild(el('span',{class:'qlabel',text:g.label}));
+  var cg=chipGroup(g.k,g.opts,g.tight,false);
+  if(g.rerender)cg.addEventListener('click',function(){setTimeout(function(){keep=true;render();keep=false;},0)});
+  card.appendChild(cg);
+ });
  (s.fields||[]).forEach(function(f){
+  if(f.showIf&&!f.showIf())return;
   var id='f-'+f.k, inp;
   if(f.type==='textarea'){inp=el('textarea',{id:id,rows:f.short?3:5});if(f.short)inp.style.minHeight='92px';}
   else inp=el('input',{id:id,type:f.type,autocomplete:f.ac||'off',inputmode:f.type==='tel'?'tel':'text'});
@@ -210,10 +238,7 @@ function render(){
   card.appendChild(el('span',{class:'qlabel',text:s.choices.label}));
   card.appendChild(chipGroup(s.choices.k,s.choices.opts,true,false));
  }
- (s.groups||[]).forEach(function(g){
-  card.appendChild(el('span',{class:'qlabel',text:g.label}));
-  card.appendChild(chipGroup(g.k,g.opts,g.tight,false));
- });
+
  if(cur===1){var hp=el('input',{type:'text',class:'hp',id:'f-website',tabindex:'-1',autocomplete:'off','aria-hidden':'true'});hp.addEventListener('input',function(){data._hp=hp.value});card.appendChild(hp);}
  card.appendChild(el('div',{class:'err',id:'err',role:'alert'}));
  var isLast=cur===STEPS.length-1;
@@ -223,20 +248,20 @@ function render(){
  card.appendChild(el('div',{class:'actions'},[right,bb]));
  stage.appendChild(card);
  var first=card.querySelector('input:not(.hp),textarea');
- if(first&&window.matchMedia('(min-width:700px)').matches)first.focus();
+ if(first&&(keep||window.matchMedia('(min-width:700px)').matches))first.focus();
 }
 
 function clearErr(){var e=document.getElementById('err');if(e)e.textContent='';}
 function showErr(m){var e=document.getElementById('err');if(e)e.textContent=m;}
 
 function validate(s){
- var fs=s.fields||[];
- for(var i=0;i<fs.length;i++){var f=fs[i],v=(data[f.k]||'').trim();
-  if(f.req&&!v)return 'רגע, חסר לנו '+f.label.replace('?','')+'.';
-  if(f.type==='tel'&&v&&v.replace(/\D/g,'').length<9)return 'נראה שמספר הטלפון לא שלם.';
-  if(f.min&&v.length<f.min)return 'עוד קצת פירוט, משפט אחד לפחות.';}
  if(s.choices&&!data[s.choices.k])return 'בחרו אחת מהאפשרויות.';
  var gs=s.groups||[];for(var j=0;j<gs.length;j++)if(!data[gs[j].k])return 'חסרה תשובה ל"'+gs[j].label+'".';
+ var fs=s.fields||[];
+ for(var i=0;i<fs.length;i++){var f=fs[i],v=(data[f.k]||'').trim();if(f.showIf&&!f.showIf())continue;
+  if(f.req&&!v)return f.type==='textarea'?'רגע, חסרה כאן תשובה.':'רגע, חסר לנו '+f.label+'.';
+  if(f.type==='tel'&&v&&v.replace(/\D/g,'').length<9)return 'נראה שמספר הטלפון לא שלם.';
+  if(f.min&&v.length<f.min)return 'עוד קצת פירוט, משפט אחד לפחות.';}
  return '';
 }
 
@@ -255,7 +280,7 @@ document.addEventListener('keydown',function(e){
 
 function submit(){
  sending=true;var nb=document.getElementById('nextBtn');nb.disabled=true;nb.textContent='שולחים…';
- var payload={};for(var k in data)payload[k]=data[k];payload.ua=navigator.userAgent;
+ var payload={};for(var k in data)payload[k]=data[k];if(payload.odt!=='כן')payload.odtText='';payload.ua=navigator.userAgent;
  var live=typeof google!=='undefined'&&google.script&&google.script.run;
  if(!live){setTimeout(function(){finish(true)},700);return;}
  google.script.run.withSuccessHandler(function(){finish(false)}).withFailureHandler(function(err){
@@ -279,6 +304,12 @@ function renderDone(preview){
   el('p',{class:'sub',style:'margin-inline:auto',text:'קיבלנו את התשובות. אנחנו עוברים על כל פנייה בעצמנו ונחזור אליכם בימים הקרובים.'}),
   el('p',{class:'sub',style:'margin-inline:auto;font-weight:700;color:var(--navy)',text:'בינתיים, תמשיכו להפוך דברים.'})
  ]);
+ var det=el('div',{class:'details'});
+ det.appendChild(el('h3',{text:'ועכשיו, על התפקיד'}));
+ var ul=el('ul');
+ ROLE.forEach(function(r){ul.appendChild(el('li',{html:'<b>'+r[0]+'</b> '+r[1]}))});
+ det.appendChild(ul);
+ card.appendChild(det);
  if(preview)card.appendChild(el('div',{class:'preview-note',text:'מצב תצוגה: התשובות לא נשמרו. בגרסה החיה הן נכנסות לגיליון של רונאל.'}));
  stage.appendChild(card);
 }
