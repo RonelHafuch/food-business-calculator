@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הפוך! משימה קצרה לפני הראיון</title>
+<?!= include('Brand') ?>
+</head><body>
+<div class="wrap">
+  <div class="top"><div class="logo" role="img" aria-label="הפוך!"></div><span class="tag">רכז/ת שטח והדרכה</span></div>
+
+  <div id="form">
+    <div class="card">
+      <h1>ברוכים הבאים!</h1>
+      <p class="sub">עד שנתחיל, משימה קצרה של כ־10 דקות. אין תשובות נכונות. אנחנו רוצים לראות איך אתם חושבים ומתארגנים, ועל מה שתכתבו נדבר בראיון.</p>
+      <label for="name">שם מלא</label><input id="name" type="text" autocomplete="name">
+      <label for="phone">טלפון</label><input id="phone" type="tel" inputmode="tel" style="direction:ltr;text-align:right">
+    </div>
+
+    <div class="card">
+      <div class="scenario">האירוע נסגר! יום כיף ל־120 עובדים של חברה, ביום חמישי הבא, ביער ליד בית שמש. יש לכם 4 מדריכים. מעכשיו האירוע באחריותכם.</div>
+      <label for="plan">1. מה אתם עושים מרגע שהאירוע נסגר ועד שהלקוח מרוצה? <span class="hint">רשימה בנקודות זה מצוין</span></label>
+      <textarea id="plan" rows="7"></textarea>
+      <label for="wa">2. כתבו ללקוח הודעת וואטסאפ: תזכורת שהפעילות מתחילה ב־9:00, ובקשה למספר משתתפים סופי.</label>
+      <textarea id="wa" rows="4"></textarea>
+      <label for="eq">3. היום נגמר והמשתתפים עלו לאוטובוס. מה קורה עכשיו עם הציוד?</label>
+      <textarea id="eq" rows="4"></textarea>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" id="send" type="button">שליחה</button>
+    </div>
+  </div>
+
+  <div id="done" class="card" hidden style="text-align:center">
+    <h1>תודה!</h1>
+    <p class="sub">קיבלנו. עוד כמה דקות נקרא לכם לראיון.</p>
+  </div>
+</div>
+<script>
+var KEYS=['name','phone','plan','wa','eq'];
+function v(id){return document.getElementById(id).value.trim()}
+try{var d=JSON.parse(localStorage.getItem('hafuch-task')||'{}');KEYS.forEach(function(k){if(d[k])document.getElementById(k).value=d[k]})}catch(e){}
+KEYS.forEach(function(k){document.getElementById(k).addEventListener('input',function(){
+  try{var o={};KEYS.forEach(function(x){o[x]=document.getElementById(x).value});localStorage.setItem('hafuch-task',JSON.stringify(o))}catch(e){}})});
+document.getElementById('send').addEventListener('click',function(){
+  var err=document.getElementById('err');
+  if(!v('name'))return err.textContent='רגע, חסר שם.';
+  if(v('plan').length<20)return err.textContent='בשאלה 1 כתבו עוד קצת.';
+  if(v('wa').length<10)return err.textContent='חסרה הודעת הוואטסאפ.';
+  if(v('eq').length<5)return err.textContent='חסרה תשובה לשאלה 3.';
+  err.textContent='';var b=this;b.disabled=true;b.textContent='שולחים…';
+  var data={};KEYS.forEach(function(k){data[k]=v(k)});
+  google.script.run.withSuccessHandler(function(){
+    try{localStorage.removeItem('hafuch-task')}catch(e){}
+    document.getElementById('form').hidden=true;document.getElementById('done').hidden=false;window.scrollTo(0,0);
+  }).withFailureHandler(function(){b.disabled=false;b.textContent='שליחה';err.textContent='השליחה לא הצליחה. נסו שוב.'}).submitTask(data);
+});
+</script>
+</body></html>

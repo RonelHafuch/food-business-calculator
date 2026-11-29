@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הפוך! לוח מועמדים</title>
+<?!= include('Brand') ?>
+<style>
+.wrap{max-width:980px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stamp{font-size:14px;color:var(--muted)}
+.cand-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.avg{font-family:var(--f-display);font-weight:800;font-size:26px;border-radius:16px;padding:6px 14px;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.avg small{display:block;font-size:11px;font-weight:600}
+.g{background:#D3F2EE;color:#0B6F69}.y{background:#FFF3C8;color:#7A5A00}.r{background:#FBDAD3;color:#9B2A1F}.n{background:var(--chip);color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--navy)}
+.pill.bad{background:#FBE5E1;color:var(--danger)}.pill.ok{background:#E6F7F5;color:#0B6F69}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:right}
+th{font-weight:700;color:var(--muted);font-size:12.5px;white-space:normal;min-width:62px}
+tr.mean td{font-weight:800;color:var(--navy);border-top:2px solid var(--navy)}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{font-weight:700;color:var(--navy);cursor:pointer}
+.qa{margin:8px 0 0}.qa dt{font-weight:700;font-size:14px;color:var(--muted);margin-top:8px}.qa dd{margin:2px 0 0;white-space:pre-wrap}
+.note{font-size:15px;margin-top:6px}.note b{color:var(--navy)}
+.empty{text-align:center;color:var(--muted)}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="top"><div class="logo" role="img" aria-label="הפוך!"></div><span class="tag">לוח מועמדים · רכז/ת שטח</span></div>
+  <div class="bar"><span class="stamp" id="stamp">טוען…</span><button class="btn small" id="refresh" type="button">רענון</button></div>
+  <div id="list"><div class="card empty">טוען את המועמדים…</div></div>
+</div>
+<script>
+var KEY=<?= key ?>;
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cls(v){return v==null?'n':v>=4?'g':v>=3?'y':'r'}
+function f1(v){return v==null?'–':(Math.round(v*10)/10).toFixed(1)}
+function render(data){
+  var list=document.getElementById('list');
+  document.getElementById('stamp').textContent='עודכן '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · '+data.candidates.length+' מועמדים · מתרענן כל 30 שניות';
+  if(!data.candidates.length){list.innerHTML='<div class="card empty">עוד אין מועמדים בלוח.</div>';return}
+  var C=data.criteria;
+  list.innerHTML=data.candidates.map(function(c){
+    var h='<div class="card"><div class="cand-head"><div><h2>'+esc(c.name)+'</h2><div class="pills">';
+    if(c.q){h+='<span class="pill">'+esc(c.q.area||'')+(c.q.town?' · '+esc(c.q.town):'')+'</span>'+
+      '<span class="pill '+(c.q.license==='כן'?'ok':'bad')+'">רישיון: '+esc(c.q.license)+'</span>'+
+      '<span class="pill">הדרכה: '+esc(c.q.expYears)+'</span>'+
+      '<span class="pill '+(c.q.odt==='כן'?'ok':'')+'">ODT: '+esc(c.q.odt)+'</span>';}
+    else h+='<span class="pill">לא מילא/ה שאלון</span>';
+    h+='<span class="pill '+(c.task?'ok':'')+'">'+(c.task?'משימה: נשלחה':'משימה: עוד לא')+'</span>';
+    c.recs.forEach(function(r){h+='<span class="pill '+(r.rec==='ממשיכים'?'ok':r.rec==='לא מתאים'?'bad':'')+'">'+esc(r.who)+': '+esc(r.rec)+'</span>'});
+    c.thrIssues.forEach(function(t){h+='<span class="pill bad">'+esc(t)+'</span>'});
+    c.flags.forEach(function(t){h+='<span class="pill bad">🚩 '+esc(t)+'</span>'});
+    h+='</div></div><div class="avg '+cls(c.overall)+'">'+f1(c.overall)+'<small>'+(c.scores.length?c.scores.length+' מראיינים':'אין ציונים')+'</small></div></div>';
+    if(c.scores.length){
+      h+='<div class="tbl"><table><thead><tr><th>מראיין</th>'+C.map(function(k){return '<th>'+esc(k.short)+'</th>'}).join('')+'<th>ממוצע</th></tr></thead><tbody>';
+      c.scores.forEach(function(s){h+='<tr><td>'+esc(s.interviewer)+'</td>'+C.map(function(k){return '<td>'+esc(s[k.key])+'</td>'}).join('')+'<td><b>'+f1(s.mean)+'</b></td></tr>'});
+      if(c.scores.length>1)h+='<tr class="mean"><td>ממוצע</td>'+C.map(function(k){return '<td>'+f1(c.avg[k.key])+'</td>'}).join('')+'<td>'+f1(c.overall)+'</td></tr>';
+      h+='</tbody></table></div>';
+      c.scores.forEach(function(s){if(s.notes)h+='<div class="note"><b>'+esc(s.interviewer)+':</b> '+esc(s.notes)+'</div>'});
+    }
+    if(c.q&&c.q.odtText)h+='<div class="note"><b>ODT מהשאלון:</b> '+esc(c.q.odtText)+'</div>';
+    if(c.task)h+='<details><summary>משימת ההגעה</summary><dl class="qa"><dt>מרגע הסגירה ועד שהלקוח מרוצה</dt><dd>'+esc(c.task.plan)+'</dd><dt>הודעת וואטסאפ ללקוח</dt><dd>'+esc(c.task.wa)+'</dd><dt>מה קורה עם הציוד</dt><dd>'+esc(c.task.eq)+'</dd></dl></details>';
+    return h+'</div>';
+  }).join('');
+}
+function load(){google.script.run.withSuccessHandler(render).withFailureHandler(function(e){document.getElementById('stamp').textContent='שגיאה בטעינה: '+(e&&e.message||'')}).getBoard(KEY)}
+document.getElementById('refresh').onclick=load;
+load();setInterval(function(){if(!document.hidden)load()},30000);
+</script>
+</body></html>

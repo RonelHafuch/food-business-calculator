@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הפוך! טופס מראיין</title>
+<?!= include('Brand') ?>
+<style>
+details.guide{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:14px}
+details.guide summary{font-family:var(--f-display);font-weight:700;color:var(--navy);cursor:pointer}
+.guide ol{padding-right:20px;margin:10px 0 0}.guide li{margin-bottom:8px}
+.guide .q{display:block;font-weight:600;color:var(--ink)}
+.crit{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.crit:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.scale .chip{border-radius:12px;padding:9px 0;text-align:center;font-family:var(--f-display);font-size:17px}
+.anchors{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
+.anchors span{max-width:48%}
+.thr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--chip)}
+.thr b{font-weight:600}
+.flags label{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+.flags input{width:20px;height:20px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.links a{color:var(--navy);font-weight:700}
+</style>
+</head><body>
+<div class="wrap">
+  <div class="top"><div class="logo" role="img" aria-label="הפוך!"></div><span class="tag">טופס מראיין</span></div>
+
+  <details class="guide">
+    <summary>מהלך הראיון (20 דקות) והשאלות</summary>
+    <ol>
+      <li><b>פתיחה (2 דק'):</b> מי אנחנו ומה מבנה הראיון.</li>
+      <li><b>תנאי סף (4 דק'):</b> מציגים את מבנה התפקיד ובודקים: פרילנס מול חשבונית, ממוצע ימי שטח בחודש ויום משרד בכפר עציון, נסיעות והתחלות מוקדמות, תחילת עבודה מיידית.</li>
+      <li><b>שאלות ליבה (11 דק'), לשאול את כולן:</b>
+        <span class="q">א. ספר/י על הדרכה או פעילות שהובלת ושאת/ה גאה בה. מה עשית שם בפועל? (אם אין ניסיון ב־ODT: מה מושך אותך לתחום?)</span>
+        <span class="q">ב. ספר/י על פעם שלקוח, משתתף או מנהל לא היה מרוצה. מה עשית?</span>
+        <span class="q">ג. ספר/י על מקום העבודה שהיית בו הכי הרבה זמן. מה החזיק אותך שם, ולמה עזבת?</span>
+        <span class="q">ד. על משימת ההגעה: מה הדבר הראשון שעשית ברשימה, ולמה? ומה עם הציוד?</span>
+      </li>
+      <li><b>השאלות שלהם וסגירה (3 דק'):</b> מה השלב הבא ומתי נחזור.</li>
+    </ol>
+    <p class="muted" style="margin:10px 0 0">ממלאים מיד בסוף הראיון ולפני שמדברים עם השאר. ליד הציונים כותבים דוגמה אחת ממה שהמועמד אמר.</p>
+  </details>
+
+  <div class="card">
+    <span class="ql">מי מראיין?</span>
+    <div class="chips" id="who"></div>
+    <label for="cand">מועמד/ת</label>
+    <select id="cand"><option value="">בחרו מהרשימה…</option></select>
+    <input id="candOther" type="text" placeholder="שם המועמד/ת" style="margin-top:8px" hidden>
+    <div class="links"><a href="#" id="reload">רענון רשימה</a></div>
+  </div>
+
+  <div class="card">
+    <h2>תנאי סף</h2>
+    <div id="thr"></div>
+  </div>
+
+  <div class="card">
+    <h2>ציונים</h2>
+    <p class="sub">1 = חלש, 3 = סביר, 5 = מצוין</p>
+    <div id="crits"></div>
+  </div>
+
+  <div class="card">
+    <h2>דגלים אדומים</h2>
+    <div class="flags" id="flags"></div>
+    <label for="notes">דוגמאות והערות <span class="hint">מה אמר או עשה שתומך בציונים</span></label>
+    <textarea id="notes" rows="5"></textarea>
+    <span class="ql">ההמלצה שלך</span>
+    <div class="chips" id="rec"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="send" type="button">שמירת הציון</button>
+  </div>
+</div>
+<script>
+var KEY=<?= key ?>;
+var CRITERIA=<?!= criteriaJson ?>;
+var INTERVIEWERS=['רונאל','נפתלי','אברהם','אסף'];
+var THRESHOLDS=[['thrFreelance','פרילנס מול חשבונית'],['thrDays','ימי שטח, יום משרד ונסיעות'],['thrEarly','התחלות מוקדמות'],['thrStart','תחילת עבודה מיידית']];
+var FLAGS=['איחר בלי להודיע','דיבר רע על מקומות עבודה קודמים','לא שאל אף שאלה','לא הביא אף דוגמה אמיתית'];
+var REC=['ממשיכים','אולי','לא מתאים'];
+var st={};
+
+function chipRow(host,key,opts,cls){
+  host.innerHTML='';
+  opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='chip'+(cls&&cls(o)?' no':'');b.textContent=o;b.setAttribute('aria-pressed','false');
+    b.onclick=function(){st[key]=o;host.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))});if(key==='who')try{localStorage.setItem('hafuch-who',o)}catch(e){}};
+    host.appendChild(b);if(st[key]===o)b.setAttribute('aria-pressed','true')});
+}
+try{st.who=localStorage.getItem('hafuch-who')||''}catch(e){}
+chipRow(document.getElementById('who'),'who',INTERVIEWERS);
+var thr=document.getElementById('thr');
+THRESHOLDS.forEach(function(t){var row=document.createElement('div');row.className='thr';row.innerHTML='<b>'+t[1]+'</b>';var c=document.createElement('div');c.className='chips';row.appendChild(c);thr.appendChild(row);
+  chipRow(c,t[0],['מתאים','לא מתאים','לא נבדק'],function(o){return o==='לא מתאים'})});
+var crits=document.getElementById('crits');
+CRITERIA.forEach(function(c){var d=document.createElement('div');d.className='crit';
+  d.innerHTML='<span class="ql" style="margin-top:0">'+c.label+'</span><div class="hint">'+c.desc+'</div>';
+  var sc=document.createElement('div');sc.className='scale';d.appendChild(sc);
+  var a=document.createElement('div');a.className='anchors';a.innerHTML='<span>1: '+c.low+'</span><span>5: '+c.high+'</span>';d.appendChild(a);crits.appendChild(d);
+  chipRow(sc,c.key,['1','2','3','4','5'])});
+var fl=document.getElementById('flags');
+FLAGS.forEach(function(f,i){var l=document.createElement('label');l.innerHTML='<input type="checkbox" id="fl'+i+'"> '+f;fl.appendChild(l)});
+chipRow(document.getElementById('rec'),'rec',REC,function(o){return o==='לא מתאים'});
+
+var sel=document.getElementById('cand'),other=document.getElementById('candOther');
+function loadCands(){google.script.run.withSuccessHandler(function(list){
+  var keep=sel.value;sel.innerHTML='<option value="">בחרו מהרשימה…</option>';
+  list.forEach(function(n){var o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o)});
+  var o=document.createElement('option');o.value='__other';o.textContent='מישהו אחר (הקלדה)';sel.appendChild(o);sel.value=keep;
+ }).getCandidates(KEY)}
+sel.onchange=function(){other.hidden=sel.value!=='__other'};
+document.getElementById('reload').onclick=function(e){e.preventDefault();loadCands()};
+loadCands();
+
+document.getElementById('send').onclick=function(){
+  var err=document.getElementById('err'),cand=sel.value==='__other'?other.value.trim():sel.value;
+  if(!st.who)return err.textContent='בחרו מי מראיין.';
+  if(!cand)return err.textContent='בחרו מועמד/ת.';
+  for(var i=0;i<CRITERIA.length;i++)if(!st[CRITERIA[i].key])return err.textContent='חסר ציון: '+CRITERIA[i].label;
+  if(!st.rec)return err.textContent='בחרו המלצה.';
+  err.textContent='';var b=this;b.disabled=true;b.textContent='שומרים…';
+  var d={key:KEY,candidate:cand,interviewer:st.who,rec:st.rec,notes:document.getElementById('notes').value.trim(),
+    flags:FLAGS.filter(function(f,i){return document.getElementById('fl'+i).checked}).join(' · ')};
+  THRESHOLDS.forEach(function(t){d[t[0]]=st[t[0]]||'לא נבדק'});
+  CRITERIA.forEach(function(c){d[c.key]=Number(st[c.key])});
+  google.script.run.withSuccessHandler(function(){
+    var who=st.who;st={who:who};
+    document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false')});
+    chipRow(document.getElementById('who'),'who',INTERVIEWERS);
+    document.querySelectorAll('.flags input').forEach(function(c){c.checked=false});
+    document.getElementById('notes').value='';sel.value='';other.value='';other.hidden=true;
+    b.disabled=false;b.textContent='שמירת הציון';err.style.color='var(--teal)';err.textContent='נשמר! אפשר למלא למועמד הבא.';
+    setTimeout(function(){err.textContent='';err.style.color=''},5000);window.scrollTo(0,0);
+  }).withFailureHandler(function(e){b.disabled=false;b.textContent='שמירת הציון';err.textContent='השמירה לא הצליחה: '+(e&&e.message||'נסו שוב')}).submitScore(d);
+};
+</script>
+</body></html>
