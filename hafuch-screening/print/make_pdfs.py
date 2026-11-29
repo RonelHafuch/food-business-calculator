@@ -2,9 +2,14 @@ import os
 S=os.path.dirname(os.path.abspath(__file__))
 OUT='/home/user/food-business-calculator/hafuch-screening/print/'
 LOGO=open(S+'/logo.b64').read()
+ERECH=open(S+'/erech.b64').read()
 CSS='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <style>
-@page{size:A4;margin:13mm 14mm}
+@page{size:A4;margin:13mm 14mm 24mm}
+.foot{position:fixed;left:0;right:0;bottom:-18mm;height:14mm;display:flex;align-items:center;justify-content:center;gap:10px}
+.foot:before,.foot:after{content:'';flex:1;height:1.5px;background:linear-gradient(to left,transparent,#17B0A7)}
+.foot:after{background:linear-gradient(to right,transparent,#17B0A7)}
+.foot img{height:12mm}
 *{box-sizing:border-box}
 body{margin:0;font-family:Assistant,Arial,sans-serif;font-size:11.5pt;color:#1B2547;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #26398C;padding-bottom:6px;margin-bottom:10px}
@@ -30,6 +35,7 @@ ol{margin:4px 0;padding-right:18px}ol li{margin-bottom:3px}
 .pb{break-before:page}
 .recs span{margin-left:22px;font-weight:700}
 </style>'''
+FOOT=f'<div class="foot"><img src="data:image/png;base64,{ERECH}" alt="ערך הדרך"></div>'
 def head(t,s): return f'<div class="head"><div class="t">{t}</div><div class="s">{s}<br><img src="data:image/png;base64,{LOGO}"></div></div>'
 CRIT=[('שירותיות וסבר פנים','נעים, מסביר פנים, כיף לעבוד איתו','קר, לא נעים או לא קשוב','חם, שירותי, נעים לעבוד איתו'),
 ('ניסיון וידע בהדרכה וב־ODT','אם אין ניסיון ב־ODT: נטייה ופוטנציאל','בלי ניסיון ובלי משיכה לתחום','ניסיון ODT משמעותי וידע אמיתי'),
@@ -108,3 +114,5 @@ summ=CSS+head('סיכום מועמד/ת','מרכזים את הציונים של 
 <h2>החלטה</h2>
 <p class="recs"><span><span class="box"></span>לשלב הבא</span><span><span class="box"></span>רשימת המתנה</span><span><span class="box"></span>לא מתאים</span> &nbsp; <span class="small">מי מעדכן את המועמד/ת: ____________</span></p>'''
 open(S+'/p_summary.html','w').write(L(summ))
+
+open(S+'/footer.html','w').write('<div style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14mm;-webkit-print-color-adjust:exact"><span style="flex:1;height:1.5px;background:linear-gradient(to left,#17B0A7,transparent)"></span><img style="height:11mm" src="data:image/png;base64,'+ERECH+'"><span style="flex:1;height:1.5px;background:linear-gradient(to right,#17B0A7,transparent)"></span></div>')
